@@ -3,14 +3,626 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e3dac9">
+<meta name="description" content="Joe Mach">
 <title>Joe Mach</title>
 <style>
-  html,body{height:100%;margin:0}
-  body{display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111}
-  h1{font-weight:500;font-size:clamp(2rem,6vw,4rem);letter-spacing:-0.02em;margin:0}
+  @font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  html, body { margin: 0; background: #e3dac9; }
+  body { font: 400 16px/26px Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: #333; }
+
+  [hidden] { display: none !important; }
+
+  .nav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; padding: 16px 24px; }
+  .nav a { padding: 6px 10px; color: #595651; text-decoration: none; }
+  .nav a:hover { color: #000; }
+  .nav a[aria-current] { color: #000; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .page { min-height: 100vh; min-height: 100svh; }
+
+  /* Ho Chi Minh City behind the home section: gray, faint, fading out towards the top, over a page color that lightens towards the bottom */
+  .skyline {
+    position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, #f7f6e9 25%, #e3dac9 90%);
+  }
+  .skyline::before {
+    content: ""; position: absolute; inset: 0; opacity: 0.08;
+    background: url(skyline.jpg) 60% 100% / cover no-repeat;
+    -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 90%);
+    mask-image: linear-gradient(to top, #000 25%, transparent 90%);
+  }
+
+  /* The animated name: fixed on the left, or above the text on narrow screens */
+  .stage { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas:focus { outline: none; }
+  canvas:focus-visible { outline: 2px solid #000; outline-offset: -6px; }
+
+  .about { position: relative; box-sizing: border-box; padding: 0 24px 48px; margin-top: 58vh; margin-top: 58svh; overflow-wrap: break-word; }
+  .about h1 { margin: 0 0 20px; font-size: 20px; line-height: 26px; font-weight: 400; color: #000; }
+  .about p { margin: 0 0 26px; }
+  .about a { color: #000; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+  footer { position: relative; padding: 0 24px 32px; text-align: center; font-size: 12px; line-height: 18px; color: #4a4845; }
+  footer a { color: inherit; }
+
+  @media (min-width: 760px) {
+    .stage { position: fixed; }
+    .about {
+      width: 46%; max-width: 680px; min-height: 100vh; margin: 0 0 0 54%; padding: 80px 48px 80px 0;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .about p:last-of-type { margin-bottom: 0; }
+    body { position: relative; }
+    footer { position: absolute; bottom: 0; left: 0; right: 0; }
+  }
 </style>
 </head>
 <body>
-<h1>joe mach</h1>
+<nav class="nav" aria-label="Sections">
+  <a href="#home" aria-current="page">home</a>
+  <a href="#sites">sites</a>
+  <a href="#photos">photos</a>
+</nav>
+<div id="view-home">
+<div class="skyline" aria-hidden="true"></div>
+<div class="stage" id="hero">
+  <canvas id="cloud" tabindex="0" role="button" aria-label="Portrait of Joe Mach. Show name"></canvas>
+</div>
+<main class="about">
+  <h1>joe mach</h1>
+  <p>hey there, i’m joe, and i enjoy <a href="https://english.vov.vn/en/society/vietnamese-chinese-students-honoured-at-olympia-intl-debate-speech-championship-post1344680.vov">debate</a>, <a href="https://www.facebook.com/share/p/1XF8TUQgoZ/">teaching</a>, and innovation.</p>
+  <p>i’m a student at <a href="https://www.ssis.edu.vn/">saigon south international school</a>.</p>
+  <p>outside of school, i’m building <a href="#sites">sites</a> to make learning accessible for all.</p>
+  <p>say hello at joehmmach [at] gmail [dot] com, or find me on <a href="https://www.linkedin.com/in/joe-mach-485171398/">linkedin</a> and <a href="https://www.instagram.com/joemachh/">instagram</a>.</p>
+</main>
+</div>
+<main class="page" id="view-sites" aria-label="Sites" hidden></main>
+<main class="page" id="view-photos" aria-label="Photos" hidden></main>
+<footer>made in vietnam, 2026<span id="credit"> · skyline: <a href="https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_(night).jpg">jim chen</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">cc by-sa 2.0</a>, edited</span></footer>
+<script type="text/plain" id="face">
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                       112                                                              
+                                                   00003000000000                                                       
+                                               0 1011000000000000001                                                    
+                                              2100000000000000000130000                                                 
+                                           100000000000000000000000000000                                               
+                                     00110000000000000000000000000000000001                                             
+                                      300000100000000001000000000000010000001                                           
+                                      10111111110000000000000000000000000000002                                         
+                                    00000000000000011000000000010000000000000000                                        
+                                  100000000000000000000000000000000000000000000000                                      
+                                 000000000000000000000000000000000000000000000000000                                    
+                                00000000000000000000000000000000000000000001100000000                                   
+                              100000000000000000000000000000000000000000000001000000000                                 
+                             10001000000000000000000000000000000000000000000000000000000                                
+                           20000000000000000000000000000000000000000000000000000000000000                               
+                          0000000000000000000000000000000000000000000000000000000000000000                              
+                         0000000000000000000000000000000000000000000000100000000000000000000                            
+                        200000000000000000000000000000000000000000000000000000000000000000000                           
+                        0000000000000000000000000000000000000000000000000011010000000000000000                          
+                       200000110000000000000000000000000000000000000000000000000000000000000000                         
+                      30000000000000000000000000000000000000000000000000000000000000000000000000                        
+                      000000001100000000000000000000000000000000000000000000000000000000001000000                       
+                    200000000000000000000000000000000000000000000000000000000000000000000010000000                      
+                   0000000000001100000000000000000000000000000000000000000000000000000000001000000                      
+                  300000000001110000000000000000000000000000000000000000000000000000000000011000000                     
+                  100000000000110000000000000000000000000000000000000000000000000000000000001100000                     
+                 10000000000000111100000000000000000000000000000000000000000000000000000000010000000                    
+                 100000000010000011111000000000000000000000000000000000000000000000000000000100000000                   
+                 000000000100100000012000000000000000000000000000000000000000000000000000000010000000                   
+                00000000000000000000000000000000000000000000000000000000000000000000000000000100000000                  
+              0000000000000000000000000000000000000000000000000000000000000000000000000000000010010000                  
+               1000001000000000000000000000000000000000001000001100000000000000000000000000000110011000                 
+                0000100000000000000000001110000001100002010000122011000000000000000000000000000100110000                
+               10000000000000000000001023233223201101334112000212102000000000000000000000000000020010000                
+               00010100000000000000011234455533335413436223101212202100000000000000000000000010010010000                
+              000000100000000000001123445456544566434556243002323200000011000000000000000001000001010000                
+              0000000100000000000023345554666677754456462431044222100000011000000000000011110000010100000               
+              1000010100000000000124545656667776664567533433035455210010001100000011000000110010000110000               
+              0000010000000000000245656767778787756676543465457477541300021300001221100000111010000110000               
+              00000100000000000103566777778887777766645436876595678754411302410133322110001111100001100000              
+             000000100000000000214567777888887887675445475976798798774682332640345434110001111200001100000              
+             0000000000000000002245677878888877777656547779768887889867971463405655462100011103110010100001             
+            00000110000000000122345677777777777667866687899788888999887997068205757573100001113110021000000             
+            00001101000000001324346677788777777876667889999888787988797988538405887675200000102111010000000             
+            000000000000000013343666677777777777788789989989988778988989998594668867843100000011010100000000            
+            000000000000000033444666676777777778888899999889988898989887898777985887744200000021010100000000            
+            000000000000000133446666666677788888887899988999988999999988889877999788776200000011010200000000            
+            000000000000000133456665667778888888888899999999989999999999999998999999888400000000010200000000            
+             00000000000000234466566677778888888988999989989899999999999999989999999989500000000001100000100            
+             00000000000000245565566777778888999999999999999999999999999999999989999999700000000001100000000            
+             000000000000003555556666677788999999999999999999999999999999999998789999998200000000010000000000           
+             000000000000013554555556778889999999999999999999999999999999999998757999999610000000000000000000           
+             000000000000014544543446678999999999999999999999999999999999887666664699999930000000000000000100           
+             000000000000025544212455546779999999999999999999999999943520356666666369999982000000000000000300           
+             000000000000035541133223221000224788999999999999999987354011012466766635789998100000000000000              
+             000000000000046500101452011111011467999999999999999866554553543124443563589999500000000000000              
+             000000000000256200123400000122012355799999999999999666788889854467788665158899800000000000000              
+              000000000004651233233311234555345456899999999999997689999965766556678764379999100000000000000             
+              000000000015632456789999899998866666788999999999888784100000000111221132116999300000000000000             
+              00000000003655653000000000000014798877899999999987200003689998878899996679855630000000000000              
+              00000000005510000023456887754200002898999999999800027999999999999988889995999920000000000000              
+              00000000000001577777899999999988610019999999993005999999999999999999877899699950900000000000              
+              00000000000355766778899999999999864200000008430099998888889999999999986678699960993000000000              
+              00000200004455656778999999999999973330000039660999987777899988999999997667869950999800000000              
+              10001200023555556789875100001699984130000000030999877766200000027889998888759000089990000000              
+               0003200083555556875400000000008984120036663301999866640200030000289999999878100005992000000              
+               0004300093655557751006000092080894130667899610999967637900074019006999999969620000595000000              
+               0004000094555566400069200000298095120655689830899978569900000048400578999969980000095000588              
+                0030000945666530012244000004540152113347899404999922012100132656755889999699910000000799999             
+                00100009456653113565454444555665520402577996024999886444457999998876789995999200000499999999            
+               500000008556653345678999988888887510203788999002889987666789999999988779994999300089999973489            
+             55410000005766654566777888878877776400204788999303598877777777888888999889966999400499999999549            
+            677740000041966656677778888777677765300116779999903498877777889999999999889957999500999999999949            
+            750373000070966566677778777777777666400045688999910398887778899999988989889946999700999999999959            
+            730036430091755566677777888887777777300255678899980499887778899999989998889909999800999999999879            
+            600046660096176667677788888887777786300455688989992099998888888999999999899439999900999999999799            
+            611157671099086777777888888888877875003655678999999019999889888999999999998099999900999999999799            
+            611257573088218777778888888888888862024644789999999501999999999999999999980599999900998999999899            
+            730256554088703987888888888898998710135445799999999940029999999999999996106999999811992699999899            
+            750265454077660299999899999999993003444346789999999996200002566655430000499999999823995689999999            
+            760265563077777001589999999741000376443357788999999999976420000000025899999999999822997788899999            
+            670375520077767861000000000000389876422467888988888999999999888999999999999999999824999888689999            
+            670374200068666788777766678899998875213578889998876799999999999999999999999999999817999987579999            
+             71462100058666778899999999999998852124688999999876569999999999999999999999999989718999987579999            
+             71560003347666778899999999999988713446789999999987667999999999999999999999999998639999987579999            
+             62560008537666777889999999999898326666899999999998876999999999999999999999999988659999985489999            
+             62550008637666777899889889999996058877788999999999998799999999999999999999999888569999973499897            
+             6345000863766677788889999999998406898767899999999999989999999999999999999999988856998586599999             
+             6444000864666667888999999999998406980026789999988999989999999999999999999999988857990599999998             
+              54510027566666788989999999999850498000277899910009997999999999999999999999998876795189999899              
+              54550024666666778888989999998873169930046678997646977999999999999999999999998876895799999997              
+              6535453065666677888888999999877743577642445899999777899999999999999999999999887689899999999               
+               54246502566666778888899999877777655679987899998778999999999999999999999998888779999999999                
+                5346432566666778889999999777777666789999999999999999999999999999999999998888779999999998                
+                5565333465666778888899997677666677899999899999999999999999999999999999988888779999999996                
+                 56533346566677778889997767666677889999888999999899999999999999999999998888878999999999                 
+                 6554334755666778888997665666777787899977789999999999999989999999999999888887879999999                  
+                  6544347556667778899856556677667678876567999989999999999999999999999999888889  69997                   
+                  5554437556666778999656566677666678988789999998999999999989999999999998888997                          
+                   55432755566677899947666666677665666777788999998999999997899999999999988899                           
+                     543665566777899847666676665555665788778888999999999998799999999999988999                           
+                        665566677899657775675344566665798889997778999999988799999999999988998                           
+                        665566676789768643322344554455687677777665668999878899999999999988997                           
+                         6556666778987752000010123311233334433234553255567889999999999988999                            
+                         5556666678897877751023456645674455544445542200357899999999999988999                            
+                         5656666678887887665334576677885677666666655468778889999999999889997                            
+                          65556666788878875654345677799898999998876789998888999999999988999                             
+                          66555666688867876566544577888888999888888999999889999999999989899                             
+                          56655665678766786566764456777777886678899999999989999999999889998                             
+                           6655565678765677666676655666777788889999999999989999999998888996                             
+                           565555666687566776665666666777778999999999999899999999999888899                              
+                            66555665577666677766656666777788998888999999999999999998888899                              
+                            56655555567766667777766666677778888899999999999988989988888899                              
+                             5655556656766666777777777777888899999999999999998888988888989                              
+                              655555555777766777777888889899999999889999999999988888888889                              
+                              565555555677766777888888889999999999999999999998888888788789                              
+                               55554455667766777788899999999999999999999999888888887787889                              
+                                5544445566766767788899999999999999999999999888878877778889                              
+                                 544444556767677788899999999999999999999998887777777788889                              
+                                  54444456666667788899999999999999999999988777776666889889                              
+                                   5444445666667788999999999999999999999988776665567888889                              
+                                    444344566677778999999999999999999999887766555678998888                              
+                                    545444467776778999999999999999999999776654556689999888                              
+                                    544543456776678899999999999999999998766445666889999888                              
+                                     44444345666678889999999999999999887654566667889999888                              
+                                     44444444556666789999999999999998776445676678999999888                              
+                                     44444444345666678999999999989987644567666788999999888                              
+                                     54444443323344567777888888887654345677667889999999888                              
+                                      4444443332211234556666665543334566677678899999999888                              
+                                      4444444333322222222332222233456667777789999999999888                              
+                                      44444444333332222222222234456677887788999999999998886                             
+                                      44554444434443322333334456777888888889999999999999886                             
+                                      45555554444444444445566778888888888899999999999999887                             
+                                      54555444444556666677788999999999989999999999999999888                             
+                                       4555554445556788888999999999999989999999999999998888                             
+                                       45555544445577888999999999999999999999999999999998886                            
+                                       45555554444567888999999999999999999999999999999998877                            
+                                       45556554444567889999999999999999999999999999999988878                            
+                                       455566654445677789999999999889999999999999999999988777                           
+                                       4556666544455577888888999999999999999999999999998887786    3211001235            
+                                       4455666554445577888999989999999999999999999999999987779000000000000124           
+                                       54556666544555568889999999999999999999999999999998887789000000000001134          
+                                        45566665445666667888889999999999999999999999999998876787000000000012224         
+                                        555677654446677789999999999999999999999999999999888766786000000000222235        
+                                       2555667754445667788999999999999999999999999999999988766777600000001222235        
+                                     200656567765445667789999999999999999999999999999999988767776750000002222234        
+                                    00006566666655456668889999999999999999999999999999999888778766650000022233245       
+                                   000007566666655556667889999999999999999999999999999999988778766653000212233334       
+                                  00000076666666545567778899999999999999999999999999999999888776566530002122333335      
+                                 000000065666676544567778999999999999999999999999999999999989875666420021223332345      
+                                00000000656666766544577788999999999999999999999999999999999998667753102112233332345     
+                               1000000006556666665445667889999999999999999999999999999999999876666420111223333333324    
+                              201100000155556667665445677889999999999999999999999999999999998667642001122333332332234   
+                              0011100001555566666655555678999999999999998999999999999999999877765300111233233223332224  
+                             001111000024555666676545666678999999999999989999999999999999988777630011122223322233222234 
+                            20111110000244556666766555667788889999999999999999999999999998778764000012223322322333332234
+                            00111110000244555566676666667888999999999988899999999999999888887631000122232222222333232223
+</script>
+<script>
+// Sections: #home, #sites and #photos each show one view; anything else is home
+(() => {
+  const views = ['home', 'sites', 'photos'];
+  const route = () => {
+    const name = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+    for (const v of views) document.getElementById('view-' + v).hidden = v !== name;
+    for (const a of document.querySelectorAll('.nav a')) {
+      if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+    document.getElementById('credit').hidden = name !== 'home';
+    document.title = name === 'home' ? 'Joe Mach' : 'Joe Mach: ' + name;
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', route);
+  route();
+})();
+</script>
+<script>
+(() => {
+  // Thousands of tiny letters that form a portrait, and on click re-form as the name.
+  // Every frame: move the points, keep the nearest one per character cell, draw a glyph there.
+  const INK = ['#000', '#1c1c1c', '#3d3d3d', '#7d7a74', '#5c5a56', '#a8a295'];
+  const [DEEP, DARK, MAIN, SOFT, GLINT, PALE] = [0, 1, 2, 3, 4, 5];
+  const CHARS = 'JOEMACH{}<>/;:+·';
+  const SYM = 7, SYMS = 8;            // symbols start at CHARS[7]
+  // Portrait tone 0 (dark) to 9 (light): which character, which ink
+  const TONES = [['M', DEEP], ['H', DEEP], ['E', DEEP], ['A', DARK], ['O', DARK],
+    ['C', MAIN], ['J', MAIN], ['+', SOFT], [':', GLINT], ['·', PALE]]
+    .map(([c, ink]) => [CHARS.indexOf(c), ink]);
+  const FONT = '"SF Mono", Menlo, Consolas, monospace';
+  const ASSEMBLE_MS = 1600;
+  // On click the portrait shrinks straight into the name, holds, then grows straight back
+  const SHRINK_MS = 750, NAME_MS = 200, GROW_MS = 750;
+  const SHAKE = 0.05;                  // how hard the portrait buzzes and glitches; 0 = still
+  const FACE_SIZE = 0.75;             // 1 = the portrait fills its half of the page
+  const HALO = 0.05;                  // share of letters that swarm around the portrait (needs SHAKE above 0)
+  const HAZE = 0.17;                  // 0 = sharp portrait, 1 = very vague
+  // The "spread": letters flying out around the cursor
+  const HOVER_R = 120;
+  const SPREAD_FILL = 0.09;           // share of stirred letters that fly; lower = airier
+  const GHOST = 0.15;                 // opacity of the shape left behind underneath the spread
+
+  const hero = document.getElementById('hero');
+  const canvas = document.getElementById('cloud');
+  const FACE = document.getElementById('face').textContent.split('\n').filter((r) => r.trim());
+  const FW = Math.max(...FACE.map((r) => r.length)), FH = FACE.length;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const noHover = matchMedia('(hover: none)');
+
+  let W = 0, H = 0, CX = 0, CY = 0, PW = 0, PH = 0, dpr = 1,   // center and size of the name's panel
+     cam = 1, reach = 1, n = 0;
+  let word, face, shape, showFace = true;   // shape = whichever one is on screen
+  let scat, spread, phase, delay, energy;
+  let zbuf, cbuf, sbuf, abuf;
+  let progress = 0, morph = 1, held = 0,   // morph: 0 = name, 1 = portrait
+      timer = 0, clock = 0, last = 0, raf = 0;
+  let mx = -1e5, my = -1e5, flow = 0, vx = 0, vy = 0, lastX = null, lastY = 0, downX = 0, downY = 0;
+
+  const rand = (k) => { const s = Math.sin(k * 12.9898) * 43758.5453; return s - Math.floor(s); };
+
+  // Draw every character in every ink once; frames then just copy tiles
+  function makeAtlas(cell, weight) {
+    const tile = Math.ceil(cell * dpr), a = document.createElement('canvas');
+    a.width = tile * CHARS.length; a.height = tile * INK.length;
+    const t = a.getContext('2d');
+    t.font = `bold ${tile * weight}px ${FONT}`;
+    t.textAlign = 'center'; t.textBaseline = 'middle';
+    for (let s = 0; s < INK.length; s++) [...CHARS].forEach((g, i) => {
+      t.save();
+      t.beginPath(); t.rect(i * tile, s * tile, tile, tile); t.clip();
+      t.fillStyle = INK[s];
+      t.fillText(g, (i + 0.5) * tile, (s + 0.54) * tile);
+      t.restore();
+    });
+    return { atlas: a, tile, cell, cols: Math.ceil(W / cell), rows: Math.ceil(H / cell) };
+  }
+
+  function buildWord() {
+    const lines = ['JOE', 'MACH'], gap = 8, sans = 'Helvetica, Arial, sans-serif';
+    const off = document.createElement('canvas');
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.font = `900 100px ${sans}`;
+    const widths = {};
+    for (const ch of lines.join('')) widths[ch] = o.measureText(ch).width;
+    const measure = (s) => [...s].reduce((a, c) => a + widths[c] + gap, -gap);
+    const widest = Math.max(...lines.map(measure));
+    const k = Math.min((PW * 0.56 + 60) / widest, (PH * 0.4) / (lines.length * 84));
+    const size = k * 100, lineH = size * 0.84;
+    const cell = Math.max(5, Math.min(14, Math.round(size / 26))), step = cell * 0.6;
+    off.width = Math.ceil(W); off.height = Math.ceil(lineH);
+    o.font = `900 ${size}px ${sans}`;
+    cam = widest * k * 2.4;           // camera distance, for letters in flight
+    reach = Math.max(100, widest * k * 0.2);
+
+    const pos = [], chr = [], ink = [];
+    lines.forEach((line, li) => {
+      let x = (W - measure(line) * k) / 2;
+      const y0 = (li - lines.length / 2) * lineH;
+      for (const ch of line) {
+        o.clearRect(0, 0, off.width, off.height);
+        o.fillText(ch, x, lineH * 0.92);
+        const px = o.getImageData(0, 0, off.width, off.height).data;
+        const on = (a, b) => a >= 0 && b >= 0 && a < off.width && b < off.height &&
+          px[((b | 0) * off.width + (a | 0)) * 4 + 3] > 127;
+        const g = CHARS.indexOf(ch), end = x + widths[ch] * k + step;
+        for (let b = 0; b < lineH; b += step) {
+          for (let a = Math.max(0, x - step); a < end; a += step) {
+            if (!on(a, b)) continue;
+            const X = a - W / 2, Y = y0 + b;
+            pos.push(X, Y, 0); chr.push(g); ink.push(DEEP);
+          }
+        }
+        x += (widths[ch] + gap) * k;
+      }
+    });
+    return { pos, chr, ink, w: widest * k, h: lineH * 2, ...makeAtlas(cell, 1.12) };
+  }
+
+  function buildFace() {
+    // One portrait dot per character cell, snapped to whole device pixels
+    const cell = Math.max(2, Math.floor(Math.min(PW * 0.94 / FW, PH * 0.92 / FH) * FACE_SIZE * dpr) / dpr);
+    const s = { pos: [], chr: [], ink: [], w: FW * cell, h: FH * cell, ...makeAtlas(cell, 1.3) };
+    const c0 = Math.round(CX / cell - FW / 2), r0 = Math.round(CY / cell - FH / 2), dots = [];
+    FACE.forEach((row, r) => [...row].forEach((v, c) => { if (v !== ' ') dots.push([c, r, +v]); }));
+    for (let i = dots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1)); [dots[i], dots[j]] = [dots[j], dots[i]];
+    }
+    for (const [c, r, v] of dots) {
+      s.pos.push((c0 + c + 0.5) * cell - CX, (r0 + r + 0.5) * cell - CY, 0);
+      s.chr.push(TONES[v][0]); s.ink.push(TONES[v][1]);
+    }
+    return s;
+  }
+
+  // Both shapes share the same letters, so repeat points until the counts match
+  function pack(s) {
+    const m = s.chr.length;
+    const pos = new Float32Array(n * 3);
+    const chr = new Uint8Array(n), ink = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const k = i % m;
+      for (let a = 0; a < 3; a++) pos[i * 3 + a] = s.pos[k * 3 + a];
+      chr[i] = s.chr[k]; ink[i] = s.ink[k];
+    }
+    return Object.assign(s, { pos, chr, ink });
+  }
+
+  // Pair letters with portrait dots by position (top to top, left to left), so the
+  // change reads as one shape growing rather than letters crossing over
+  function pair() {
+    const order = (pos) => {
+      const bands = 60, size = Math.ceil(n / bands), out = [];
+      const ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => pos[a * 3 + 1] - pos[b * 3 + 1]);
+      for (let b = 0; b < n; b += size) out.push(...ids.slice(b, b + size).sort((p, q) => pos[p * 3] - pos[q * 3]));
+      return out;
+    };
+    const from = order(face.pos), to = order(word.pos);
+    const pos = new Float32Array(n * 3), chr = new Uint8Array(n), ink = new Uint8Array(n);
+    for (let k = 0; k < n; k++) {
+      const f = from[k], t = to[k];
+      pos[t * 3] = face.pos[f * 3]; pos[t * 3 + 1] = face.pos[f * 3 + 1];
+      chr[t] = face.chr[f]; ink[t] = face.ink[f];
+    }
+    Object.assign(face, { pos, chr, ink });
+  }
+
+  function build() {
+    const box = hero.getBoundingClientRect();
+    W = box.width; H = box.height;
+    if (!W || !H) return;
+    // Wide screens: name on the left, text on the right. Narrow: name above the text.
+    const split = matchMedia('(min-width: 760px)').matches;
+    PW = split ? W * 0.5 : W; PH = split ? H : H * 0.56;
+    CX = split ? W * 0.27 : W / 2; CY = PH / 2;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    word = buildWord(); face = buildFace();
+    n = Math.max(word.chr.length, face.chr.length);
+    pack(word); pack(face); pair();
+    shape = morph > 0 ? face : word;
+    const cells = Math.max(word.cols * word.rows, face.cols * face.rows);
+    zbuf = new Float32Array(cells); cbuf = new Uint8Array(cells); sbuf = new Uint8Array(cells); abuf = new Float32Array(cells);
+    scat = new Float32Array(n * 3); spread = new Float32Array(n * 2);
+    phase = new Float32Array(n); delay = new Float32Array(n); energy = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+      scat[i * 3] = Math.cos(a) * r * W * 0.6;
+      scat[i * 3 + 1] = Math.sin(a) * r * H * 0.6;
+      scat[i * 3 + 2] = (Math.random() - 0.5) * W * 0.4;
+      delay[i] = Math.random() * 0.4;
+      // Where a letter flies when the cursor stirs it
+      const b = Math.random() * Math.PI * 2, far = (0.15 + 0.95 * Math.random()) * reach;
+      spread[i * 2] = Math.cos(b) * far;
+      spread[i * 2 + 1] = Math.sin(b) * far;
+      phase[i] = Math.random() * Math.PI * 2;
+    }
+  }
+
+  function draw(dt) {
+    const { atlas, tile, cell, cols, rows } = shape;
+    const { pos } = word, to = face.pos, small = word.h / face.h;
+    const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    const grow = small + (1 - small) * ease(morph);   // the portrait's size right now
+    const haze = still.matches ? 0 : HAZE;
+    const fade = Math.exp(-dt / 380), flick = Math.floor(clock / 90);
+    const push = progress > 0.9 && morph === 1 ? 0.5 * (0.35 + 0.65 * Math.min(1, flow * 2)) : 0;
+    const pull = 0.3 * Math.min(1, flow * 1.6);
+    // The portrait never sits still: it jolts as a whole, and its letters buzz
+    const tick = Math.floor(clock / 55), shake = still.matches ? 0 : SHAKE * cell;
+    const jx = (rand(tick) - 0.5) * 3 * shake, jy = (rand(tick + 0.3) - 0.5) * 2 * shake;
+    zbuf.fill(Infinity);
+    for (let i = 0, j = 0; i < n; i++, j += 3) {
+      let e = energy[i] * fade;
+      const p = Math.min(1, Math.max(0, (progress - delay[i]) / 0.6));
+      const away = 1 - p * p * (3 - 2 * p), loose = Math.max(away, e);
+      let x = pos[j], y = pos[j + 1], z = pos[j + 2];
+      // Shape changes ahead of size, so the face shows while it is still growing
+      const m = morph > 0 ? ease(morph * 1.7 - delay[i]) : 0;
+      const swarm = m > 0 && shake > 0 && rand(i + 0.2) < HALO;
+      if (swarm) {
+        // Loose characters hovering around the outline
+        const out = 1.05 + 0.4 * rand(i + 0.7), w = clock * 0.012 + phase[i];
+        x += ((to[j] * out + spread[i * 2] * 0.9) * grow + Math.cos(w) * 3 * shake + jx - x) * m;
+        y += ((to[j + 1] * out + spread[i * 2 + 1] * 0.9) * grow + Math.sin(w * 1.3) * 3 * shake + jy - y) * m;
+        z += -z * m;
+      } else if (m > 0) {
+        const stray = i % 3 ? 0.12 : 1;
+        x += (to[j] * grow + spread[i * 2] * haze * stray + jx + (rand(i + tick) - 0.5) * 1.6 * shake - x) * m;
+        y += (to[j + 1] * grow + spread[i * 2 + 1] * haze * stray + jy + (rand(i + tick + 0.4) - 0.5) * 1.6 * shake - y) * m;
+        z += -z * m;
+      }
+      if (away > 0) { // still flying in from the scatter on load
+        x += (scat[j] - x) * away; y += (scat[j + 1] - y) * away; z += (scat[j + 2] - z) * away;
+      }
+      const bx = x, by = y, bz = z;
+      if (e > 0.004) {
+        const f = clock * 0.025 + phase[i] * 9;
+        // Jitter that changes every 90ms, different for each letter
+        const a = Math.sin(i * 12.99 + flick * 78.23) * 43758.5, b = a * 7.13;
+        x += (spread[i * 2] + Math.cos(f) * reach + (a - Math.floor(a) - 0.5) * 0.6 * reach) * e;
+        y += (spread[i * 2 + 1] + Math.sin(1.7 * f) * reach + (b - Math.floor(b) - 0.5) * 0.6 * reach) * e;
+        z += Math.sin(2.3 * f) * 1.3 * reach * e;
+      }
+      const v = cam + z;
+      if (v <= 1) continue;
+      let X = x * cam / v + CX, Y = y * cam / v + CY;
+      if (e > 0.004 && flow > 0.01) { // stirred letters ride along with the cursor
+        X += vx * 5 * e; Y += vy * 5 * e;
+        X += (mx - X) * pull * e; Y += (my - Y) * pull * e;
+      }
+      const dx = X - mx, dy = Y - my, d2 = dx * dx + dy * dy;
+      if (push && d2 < HOVER_R * HOVER_R) {
+        const near = 1 - Math.sqrt(d2) / HOVER_R;
+        e = Math.min(1, e + push * near * near);
+      }
+      energy[i] = e;
+      // Most stirred letters don't fly: they stay behind as a faint, slightly loose copy
+      let alpha = 1, back = 0;
+      if (e > 0.004 && rand(i + 0.5) > SPREAD_FILL) {
+        const drift = e * cell * 1.8 / reach;
+        X = bx * cam / (cam + bz) + CX + spread[i * 2] * drift;
+        Y = by * cam / (cam + bz) + CY + spread[i * 2 + 1] * drift;
+        alpha = 1 - (1 - GHOST) * Math.round(Math.min(1, e * 2) * 5) / 5;
+        z = bz; back = e * 1e4; // flying letters always draw on top
+      }
+      const c = Math.floor(X / cell), r = Math.floor(Y / cell);
+      if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+      const q = r * cols + c, zz = z + back;
+      if (zz >= zbuf[q]) continue;
+      zbuf[q] = zz;
+      abuf[q] = alpha;
+      cbuf[q] = (back ? away : loose) < 0.3 && !(swarm && m > 0.4) ? (m > 0.4 ? face : word).chr[i] : SYM + (i + flick) % SYMS;
+      sbuf[q] = (m > 0.4 ? face : word).ink[i];
+    }
+
+    const tall = shape.h / cell, top = CY / cell - tall / 2;
+
+    // While the portrait shows, several strips tear sideways and change every tick
+    const tears = [];
+    if (morph > 0.25 && shake) for (let k = 0; k < 5; k++) {
+      const from = Math.floor(top + rand(tick * 7 + k) * tall);
+      tears.push([from, from + 1 + Math.floor(rand(tick * 7 + k + 0.5) * 5), Math.round((rand(tick * 3 + k + 0.2) - 0.5) * 12 * SHAKE)]);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    let shown = ctx.globalAlpha = 1;
+    for (let r = 0, q = 0; r < rows; r++) {
+      const tear = tears.find((t) => r >= t[0] && r < t[1]);
+      const slip = tear ? tear[2] * cell : 0;
+      for (let c = 0; c < cols; c++, q++) {
+        if (zbuf[q] === Infinity) continue;
+        const s = tear && rand(q + tick) < 0.12 ? GLINT : sbuf[q];
+        if (abuf[q] !== shown) ctx.globalAlpha = shown = abuf[q];
+        ctx.drawImage(atlas, cbuf[q] * tile, s * tile, tile, tile, c * cell + slip, r * cell, cell, cell);
+      }
+    }
+  }
+
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    clock += dt;
+    progress = Math.min(1, progress + dt / ASSEMBLE_MS);
+    if (showFace) morph = Math.min(1, morph + dt / GROW_MS);
+    else {
+      morph = Math.max(0, morph - dt / SHRINK_MS);
+      if (morph === 0 && (held += dt) >= NAME_MS) toggle();
+    }
+    shape = morph > 0 ? face : word;
+    flow *= Math.exp(-dt / 300); vx *= Math.exp(-dt / 180); vy *= Math.exp(-dt / 180);
+    draw(dt);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    cancelAnimationFrame(raf);
+    if (!n || !hero.offsetWidth) return; // another section is showing
+    if (still.matches) {
+      progress = 1; morph = showFace ? 1 : 0; shape = showFace ? face : word;
+      calm(); energy.fill(0); draw(0);
+      return;
+    }
+    if (document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  const calm = () => { mx = my = -1e5; lastX = null; flow = vx = vy = 0; };
+  const at = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const over = (e) => {
+    if (!n || !hero.offsetWidth) return false;
+    const [x, y] = at(e);
+    return Math.abs(x - CX) < shape.w / 2 + 10 && Math.abs(y - CY) < shape.h / 2 + 10;
+  };
+
+  function toggle() {
+    showFace = !showFace; held = 0;
+    canvas.setAttribute('aria-label', showFace ? 'Portrait of Joe Mach. Show name' : 'Joe Mach. Show portrait');
+    calm(); // let the new shape form fully; moving the mouse stirs it again
+    clearTimeout(timer);
+    if (still.matches) {
+      start();
+      if (!showFace) timer = setTimeout(() => { if (!showFace) toggle(); }, 1000); // a slower swap than a 0.2s flash
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    canvas.style.cursor = over(e) ? 'pointer' : '';
+    if (noHover.matches || still.matches || !hero.offsetWidth) return;
+    [mx, my] = at(e);
+    if (lastX !== null) {
+      const dx = mx - lastX, dy = my - lastY;
+      flow = Math.min(1, flow + Math.hypot(dx, dy) / 60);
+      vx = vx * 0.6 + dx * 0.4; vy = vy * 0.6 + dy * 0.4;
+    }
+    lastX = mx; lastY = my;
+  });
+  document.documentElement.addEventListener('mouseleave', calm);
+  canvas.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+  canvas.addEventListener('click', (e) => {
+    // A press that dragged is a stir, not a click
+    if (progress === 1 && morph === 1 && over(e) && Math.hypot(e.clientX - downX, e.clientY - downY) < 8) toggle();
+  });
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat && progress === 1 && morph === 1) toggle(); }
+  });
+  document.addEventListener('visibilitychange', start);
+  still.addEventListener('change', start);
+  build();
+  start();
+  new ResizeObserver(() => {
+    const b = hero.getBoundingClientRect();
+    if (!b.width || !b.height) { cancelAnimationFrame(raf); calm(); return; }
+    if (b.width !== W || b.height !== H) build();
+    start();
+  }).observe(hero);
+})();
+</script>
 </body>
 </html>
