@@ -22,7 +22,7 @@
   .nav a[aria-current] { color: #000; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .page { min-height: 100vh; min-height: 100svh; }
 
-  /* A city behind each section (Ho Chi Minh City on home, Hong Kong on sites): gray, faint, fading out towards the top, over a page color that lightens towards the bottom */
+  /* A city behind each section (Ho Chi Minh City on home, Hong Kong on sites, New York on photos): gray, faint, fading out towards the top, over a page color that lightens towards the bottom */
   .skyline {
     position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, var(--low, #f7f6e9) 25%, #e3dac9 90%);
   }
@@ -35,6 +35,7 @@
 
   .page { isolation: isolate; }
   .page .skyline { z-index: -1; }
+  .newyork { --photo: url(newyork.jpg); --low: #fbfaed; }
   .hongkong { --photo: url(hongkong.jpg); --low: #fbfaed; }
 
   /* The animated name: fixed on the left, or above the text on narrow screens */
@@ -85,7 +86,9 @@
 <main class="page" id="view-sites" aria-label="Sites" hidden>
   <div class="skyline hongkong" aria-hidden="true"></div>
 </main>
-<main class="page" id="view-photos" aria-label="Photos" hidden></main>
+<main class="page" id="view-photos" aria-label="Photos" hidden>
+  <div class="skyline newyork" aria-hidden="true"></div>
+</main>
 <footer>made in vietnam, 2026<span id="credit"> · skyline: <a href="https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_(night).jpg" target="_blank" rel="noopener">jim chen</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">cc by-sa 2.0</a>, edited</span></footer>
 <script type="text/plain" id="face">
                                                                                                                         
