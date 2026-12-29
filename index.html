@@ -274,7 +274,7 @@
 </script>
 <script>
 (() => {
-  // Thousands of tiny letters that form a portrait, and on click re-form as the name.
+  // Thousands of tiny letters that form a portrait, and on click dissolve into the name, and back.
   // Every frame: move the points, keep the nearest one per character cell, draw a glyph there.
   const INK = ['#000', '#1c1c1c', '#3d3d3d', '#7d7a74', '#5c5a56', '#a8a295'];
   const [DEEP, DARK, MAIN, SOFT, GLINT, PALE] = [0, 1, 2, 3, 4, 5];
@@ -286,8 +286,9 @@
     .map(([c, ink]) => [CHARS.indexOf(c), ink]);
   const FONT = '"SF Mono", Menlo, Consolas, monospace';
   const ASSEMBLE_MS = 1600;
-  // On click the portrait shrinks straight into the name, holds, then grows straight back
-  const SHRINK_MS = 750, NAME_MS = 200, GROW_MS = 750;
+  // Each click dissolves what is showing into the other: portrait, name, portrait...
+  const DISSOLVE_MS = 1500;
+  const DUST = 0.8;                   // how far letters drift while dissolving
   const SHAKE = 0.05;                  // how hard the portrait buzzes and glitches; 0 = still
   const FACE_SIZE = 0.75;             // 1 = the portrait fills its half of the page
   const HALO = 0.05;                  // share of letters that swarm around the portrait (needs SHAKE above 0)
@@ -308,11 +309,11 @@
 
   let W = 0, H = 0, CX = 0, CY = 0, PW = 0, PH = 0, dpr = 1,   // center and size of the name's panel
      cam = 1, reach = 1, n = 0;
-  let word, face, shape, showFace = true;   // shape = whichever one is on screen
+  let shapes = [], face, shape;       // [portrait, name]; shape = the one whose grid is on screen
+  let from = 0, to = 0, turn = 1, queued = false;   // dissolving from one to the other; turn 0 to 1
   let scat, spread, phase, delay, energy;
   let zbuf, cbuf, sbuf, abuf;
-  let progress = 0, morph = 1, held = 0,   // morph: 0 = name, 1 = portrait
-      timer = 0, clock = 0, last = 0, raf = 0;
+  let progress = 0, clock = 0, last = 0, raf = 0;
   let mx = -1e5, my = -1e5, flow = 0, vx = 0, vy = 0, lastX = null, lastY = 0, downX = 0, downY = 0;
 
   const rand = (k) => { const s = Math.sin(k * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -391,36 +392,36 @@
     return s;
   }
 
-  // Both shapes share the same letters, so repeat points until the counts match
+  // All shapes share the same letters, so repeat points until the counts match
   function pack(s) {
     const m = s.chr.length;
     const pos = new Float32Array(n * 3);
-    const chr = new Uint8Array(n), ink = new Uint8Array(n);
+    const chr = new Uint8Array(n), ink = new Uint8Array(n), spare = new Uint8Array(n); // spare = a repeat
     for (let i = 0; i < n; i++) {
       const k = i % m;
       for (let a = 0; a < 3; a++) pos[i * 3 + a] = s.pos[k * 3 + a];
-      chr[i] = s.chr[k]; ink[i] = s.ink[k];
+      chr[i] = s.chr[k]; ink[i] = s.ink[k]; spare[i] = i >= m;
     }
-    return Object.assign(s, { pos, chr, ink });
+    return Object.assign(s, { pos, chr, ink, spare });
   }
 
-  // Pair letters with portrait dots by position (top to top, left to left), so the
-  // change reads as one shape growing rather than letters crossing over
-  function pair() {
-    const order = (pos) => {
-      const bands = 60, size = Math.ceil(n / bands), out = [];
-      const ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => pos[a * 3 + 1] - pos[b * 3 + 1]);
-      for (let b = 0; b < n; b += size) out.push(...ids.slice(b, b + size).sort((p, q) => pos[p * 3] - pos[q * 3]));
-      return out;
-    };
-    const from = order(face.pos), to = order(word.pos);
-    const pos = new Float32Array(n * 3), chr = new Uint8Array(n), ink = new Uint8Array(n);
+  // Line up a word's letters with the portrait's dots by position (top to top, left to right),
+  // so letters drift to a nearby spot rather than crossing the whole shape
+  function order(pos) {
+    const bands = 60, size = Math.ceil(n / bands), out = [];
+    const ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => pos[a * 3 + 1] - pos[b * 3 + 1]);
+    for (let b = 0; b < n; b += size) out.push(...ids.slice(b, b + size).sort((p, q) => pos[p * 3] - pos[q * 3]));
+    return out;
+  }
+  function pair(word, dots) {
+    const own = order(word.pos);
+    const pos = new Float32Array(n * 3), chr = new Uint8Array(n), ink = new Uint8Array(n), spare = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
-      const f = from[k], t = to[k];
-      pos[t * 3] = face.pos[f * 3]; pos[t * 3 + 1] = face.pos[f * 3 + 1];
-      chr[t] = face.chr[f]; ink[t] = face.ink[f];
+      const f = own[k], t = dots[k];
+      pos[t * 3] = word.pos[f * 3]; pos[t * 3 + 1] = word.pos[f * 3 + 1];
+      chr[t] = word.chr[f]; ink[t] = word.ink[f]; spare[t] = word.spare[f];
     }
-    Object.assign(face, { pos, chr, ink });
+    Object.assign(word, { pos, chr, ink, spare });
   }
 
   function build() {
@@ -435,11 +436,14 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    word = buildWord(); face = buildFace();
-    n = Math.max(word.chr.length, face.chr.length);
-    pack(word); pack(face); pair();
-    shape = morph > 0 ? face : word;
-    const cells = Math.max(word.cols * word.rows, face.cols * face.rows);
+    const word = buildWord();
+    face = buildFace();
+    shapes = [face, word];
+    n = Math.max(...shapes.map((s) => s.chr.length));
+    shapes.forEach(pack);
+    pair(word, order(face.pos));
+    shape = shapes[turn < 0.5 ? from : to];
+    const cells = Math.max(...shapes.map((s) => s.cols * s.rows));
     zbuf = new Float32Array(cells); cbuf = new Uint8Array(cells); sbuf = new Uint8Array(cells); abuf = new Float32Array(cells);
     scat = new Float32Array(n * 3); spread = new Float32Array(n * 2);
     phase = new Float32Array(n); delay = new Float32Array(n); energy = new Float32Array(n);
@@ -459,12 +463,11 @@
 
   function draw(dt) {
     const { atlas, tile, cell, cols, rows } = shape;
-    const { pos } = word, to = face.pos, small = word.h / face.h;
-    const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-    const grow = small + (1 - small) * ease(morph);   // the portrait's size right now
+    const A = shapes[from], B = shapes[to], resting = turn === 1;
+    const ease = (t) => t * t * (3 - 2 * t);
     const haze = still.matches ? 0 : HAZE;
     const fade = Math.exp(-dt / 380), flick = Math.floor(clock / 90);
-    const push = progress > 0.9 && morph === 1 ? 0.5 * (0.35 + 0.65 * Math.min(1, flow * 2)) : 0;
+    const push = progress > 0.9 && resting ? 0.5 * (0.35 + 0.65 * Math.min(1, flow * 2)) : 0;
     const pull = 0.3 * Math.min(1, flow * 1.6);
     // The portrait never sits still: it jolts as a whole, and its letters buzz
     const tick = Math.floor(clock / 55), shake = still.matches ? 0 : SHAKE * cell;
@@ -474,21 +477,33 @@
       let e = energy[i] * fade;
       const p = Math.min(1, Math.max(0, (progress - delay[i]) / 0.6));
       const away = 1 - p * p * (3 - 2 * p), loose = Math.max(away, e);
-      let x = pos[j], y = pos[j + 1], z = pos[j + 2];
-      // Shape changes ahead of size, so the face shows while it is still growing
-      const m = morph > 0 ? ease(morph * 1.7 - delay[i]) : 0;
+      // How far this letter is through the change: they leave left to right, a little at random
+      let u = 1;
+      if (!resting) {
+        const lag = 0.5 * delay[i] / 0.4 + 0.5 * Math.min(1, Math.max(0, A.pos[j] / A.w + 0.5));
+        u = Math.min(1, Math.max(0, turn * 1.3 - lag * 0.3));
+      }
+      const dust = u < 1 ? Math.sin(Math.PI * u) : 0, go = ease(u), S = u < 0.5 ? A : B;
+      // Repeated letters fade in and out of the crowd, so words don't swell into a blob
+      if (dust > 0 && rand(i + 0.37) < Math.sqrt(A.spare[i] * (1 - go) + B.spare[i] * go)) continue;
+      let x = B.pos[j], y = B.pos[j + 1], z = 0;
+      if (u < 1) { x = A.pos[j] + (x - A.pos[j]) * go; y = A.pos[j + 1] + (y - A.pos[j + 1]) * go; }
+      // How much of the portrait's buzz this letter carries
+      const m = (A === face ? 1 - go : 0) + (B === face ? go : 0);
       const swarm = m > 0 && shake > 0 && rand(i + 0.2) < HALO;
       if (swarm) {
         // Loose characters hovering around the outline
-        const out = 1.05 + 0.4 * rand(i + 0.7), w = clock * 0.012 + phase[i];
-        x += ((to[j] * out + spread[i * 2] * 0.9) * grow + Math.cos(w) * 3 * shake + jx - x) * m;
-        y += ((to[j + 1] * out + spread[i * 2 + 1] * 0.9) * grow + Math.sin(w * 1.3) * 3 * shake + jy - y) * m;
-        z += -z * m;
+        const out = 0.05 + 0.4 * rand(i + 0.7), w = clock * 0.012 + phase[i];
+        x += (face.pos[j] * out + spread[i * 2] * 0.9 + Math.cos(w) * 3 * shake + jx) * m;
+        y += (face.pos[j + 1] * out + spread[i * 2 + 1] * 0.9 + Math.sin(w * 1.3) * 3 * shake + jy) * m;
       } else if (m > 0) {
         const stray = i % 3 ? 0.12 : 1;
-        x += (to[j] * grow + spread[i * 2] * haze * stray + jx + (rand(i + tick) - 0.5) * 1.6 * shake - x) * m;
-        y += (to[j + 1] * grow + spread[i * 2 + 1] * haze * stray + jy + (rand(i + tick + 0.4) - 0.5) * 1.6 * shake - y) * m;
-        z += -z * m;
+        x += (spread[i * 2] * haze * stray + jx + (rand(i + tick) - 0.5) * 1.6 * shake) * m;
+        y += (spread[i * 2 + 1] * haze * stray + jy + (rand(i + tick + 0.4) - 0.5) * 1.6 * shake) * m;
+      }
+      if (dust > 0) { // drift apart like dust, rising slightly
+        x += (spread[i * 2] + Math.sin(clock * 0.002 + phase[i]) * 0.2 * reach) * DUST * dust;
+        y += (spread[i * 2 + 1] - 0.35 * reach) * DUST * dust;
       }
       if (away > 0) { // still flying in from the scatter on load
         x += (scat[j] - x) * away; y += (scat[j + 1] - y) * away; z += (scat[j + 2] - z) * away;
@@ -516,29 +531,30 @@
       }
       energy[i] = e;
       // Most stirred letters don't fly: they stay behind as a faint, slightly loose copy
-      let alpha = 1, back = 0;
+      let alpha = dust > 0 ? 1 - 0.7 * Math.round(dust * 6) / 6 : 1, back = 0;
+      if (dust > 0.2 && rand(i + 0.9) < dust * 0.6) continue; // thin the cloud out halfway
       if (e > 0.004 && rand(i + 0.5) > SPREAD_FILL) {
         const drift = e * cell * 1.8 / reach;
         X = bx * cam / (cam + bz) + CX + spread[i * 2] * drift;
         Y = by * cam / (cam + bz) + CY + spread[i * 2 + 1] * drift;
-        alpha = 1 - (1 - GHOST) * Math.round(Math.min(1, e * 2) * 5) / 5;
+        alpha *= 1 - (1 - GHOST) * Math.round(Math.min(1, e * 2) * 5) / 5;
         z = bz; back = e * 1e4; // flying letters always draw on top
       }
       const c = Math.floor(X / cell), r = Math.floor(Y / cell);
       if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
-      const q = r * cols + c, zz = z + back;
+      const q = r * cols + c, zz = z + back + dust * 1e3; // settled letters win over drifting ones
       if (zz >= zbuf[q]) continue;
       zbuf[q] = zz;
       abuf[q] = alpha;
-      cbuf[q] = (back ? away : loose) < 0.3 && !(swarm && m > 0.4) ? (m > 0.4 ? face : word).chr[i] : SYM + (i + flick) % SYMS;
-      sbuf[q] = (m > 0.4 ? face : word).ink[i];
+      cbuf[q] = (back ? away : loose) < 0.3 && !(swarm && m > 0.4) && dust < 0.6 ? S.chr[i] : SYM + (i + flick) % SYMS;
+      sbuf[q] = S.ink[i];
     }
 
     const tall = shape.h / cell, top = CY / cell - tall / 2;
 
     // While the portrait shows, several strips tear sideways and change every tick
     const tears = [];
-    if (morph > 0.25 && shake) for (let k = 0; k < 5; k++) {
+    if (shape === face && shake) for (let k = 0; k < 5; k++) {
       const from = Math.floor(top + rand(tick * 7 + k) * tall);
       tears.push([from, from + 1 + Math.floor(rand(tick * 7 + k + 0.5) * 5), Math.round((rand(tick * 3 + k + 0.2) - 0.5) * 12 * SHAKE)]);
     }
@@ -561,12 +577,11 @@
     const dt = Math.min(50, now - last); last = now;
     clock += dt;
     progress = Math.min(1, progress + dt / ASSEMBLE_MS);
-    if (showFace) morph = Math.min(1, morph + dt / GROW_MS);
-    else {
-      morph = Math.max(0, morph - dt / SHRINK_MS);
-      if (morph === 0 && (held += dt) >= NAME_MS) toggle();
+    if (turn < 1) {
+      turn = Math.min(1, turn + dt / DISSOLVE_MS);
+      if (turn === 1 && queued) next();
     }
-    shape = morph > 0 ? face : word;
+    shape = shapes[turn < 0.5 ? from : to];
     flow *= Math.exp(-dt / 300); vx *= Math.exp(-dt / 180); vy *= Math.exp(-dt / 180);
     draw(dt);
     raf = requestAnimationFrame(frame);
@@ -576,7 +591,7 @@
     cancelAnimationFrame(raf);
     if (!n || !hero.offsetWidth) return; // another section is showing
     if (still.matches) {
-      progress = 1; morph = showFace ? 1 : 0; shape = showFace ? face : word;
+      progress = 1; turn = 1; shape = shapes[to];
       calm(); energy.fill(0); draw(0);
       return;
     }
@@ -593,15 +608,14 @@
     return Math.abs(x - CX) < shape.w / 2 + 10 && Math.abs(y - CY) < shape.h / 2 + 10;
   };
 
-  function toggle() {
-    showFace = !showFace; held = 0;
-    canvas.setAttribute('aria-label', showFace ? 'Portrait of Joe Mach. Show name' : 'Joe Mach. Show portrait');
+  // Switch to the other shape; a click during a change waits its turn
+  function next() {
+    if (turn < 1) { queued = true; return; }
+    queued = false;
+    from = to; to = (to + 1) % shapes.length; turn = 0;
+    canvas.setAttribute('aria-label', ['Portrait of Joe Mach. Show name', 'Joe Mach. Show portrait'][to]);
     calm(); // let the new shape form fully; moving the mouse stirs it again
-    clearTimeout(timer);
-    if (still.matches) {
-      start();
-      if (!showFace) timer = setTimeout(() => { if (!showFace) toggle(); }, 1000); // a slower swap than a 0.2s flash
-    }
+    if (still.matches) start();
   }
 
   window.addEventListener('mousemove', (e) => {
@@ -619,10 +633,10 @@
   canvas.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
   canvas.addEventListener('click', (e) => {
     // A press that dragged is a stir, not a click
-    if (progress === 1 && morph === 1 && over(e) && Math.hypot(e.clientX - downX, e.clientY - downY) < 8) toggle();
+    if (progress === 1 && over(e) && Math.hypot(e.clientX - downX, e.clientY - downY) < 8) next();
   });
   canvas.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat && progress === 1 && morph === 1) toggle(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat && progress === 1) next(); }
   });
   document.addEventListener('visibilitychange', start);
   still.addEventListener('change', start);
