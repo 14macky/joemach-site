@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e3dac9">
-<meta name="description" content="Joe Mach">
-<title>Joe Mach</title>
-<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="icon.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="joe mach">
+<title>joe mach</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icon.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <style>
   @font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   html, body { margin: 0; background: #e3dac9; }
@@ -36,6 +36,14 @@
   .page { isolation: isolate; }
   .page .skyline { z-index: -1; }
   .newyork { --photo: url(newyork.jpg); --low: #fbfaed; }
+  .page { box-sizing: border-box; padding: 112px 24px 96px; }
+  .page > h1, .projects { max-width: 560px; margin: 0 auto; }
+  .page > h1 { margin-bottom: 32px; font-size: 20px; line-height: 26px; font-weight: 400; color: #000; }
+  .projects { padding: 0; list-style: none; }
+  .projects li { margin-bottom: 32px; }
+  .projects h2 { margin: 0 0 6px; font-size: 16px; line-height: 26px; font-weight: 400; }
+  .projects p { margin: 0; }
+  .projects a { color: #000; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .hongkong { --photo: url(hongkong.jpg); --low: #fbfaed; }
 
   /* The animated name: fixed on the left, or above the text on narrow screens */
@@ -78,13 +86,19 @@
 <main class="about">
   <h1>joe mach</h1>
   <p>hey there, i’m joe, and i love <a href="https://english.vov.vn/en/society/vietnamese-chinese-students-honoured-at-olympia-intl-debate-speech-championship-post1344680.vov" target="_blank" rel="noopener">debate</a>, <a href="https://www.facebook.com/share/p/1XF8TUQgoZ/" target="_blank" rel="noopener">teaching</a>, and innovation.</p>
-  <p>i’m a student at <a href="https://www.ssis.edu.vn/" target="_blank" rel="noopener">saigon south international school</a>.</p>
+  <p>i’m a student at saigon south international school.</p>
   <p>outside of school, i’m building <a href="#sites">sites</a> to make learning accessible for all.</p>
   <p>say hello at joehmmach [at] gmail [dot] com, or find me on <a href="https://www.linkedin.com/in/joe-mach-485171398/" target="_blank" rel="noopener">linkedin</a> and <a href="https://www.instagram.com/joemachh/" target="_blank" rel="noopener">instagram</a>.</p>
 </main>
 </div>
 <main class="page" id="view-sites" aria-label="Sites" hidden>
   <div class="skyline hongkong" aria-hidden="true"></div>
+  <h1>sites</h1>
+  <ul class="projects">
+    <li><h2><a href="https://apexsat1.vercel.app" target="_blank" rel="noopener">apex sat</a></h2><p>free sat prep: english and math practice with explanations, timed practice tests and a study plan.</p></li>
+    <li><h2><a href="https://chromewebstore.google.com/detail/ergo-card-cutter/edbkmpmpceejggimoinbockmfkhjjbnh" target="_blank" rel="noopener">ergo card cutter</a></h2><p>a free chrome extension that cuts debate cards from the page you’re reading, with the citation done for you.</p></li>
+    <li><h2><a href="https://chromewebstore.google.com/detail/grade-glance/pkmpjbehdoiepggcjnnnbgfpganjioga" target="_blank" rel="noopener">grade glance</a></h2><p>a chrome extension that shows your gpa on powerschool and lets you try what-if grades.</p></li>
+  </ul>
 </main>
 <main class="page" id="view-photos" aria-label="Photos" hidden>
   <div class="skyline newyork" aria-hidden="true"></div>
@@ -265,7 +279,6 @@
       if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
     document.getElementById('credit').hidden = name !== 'home';
-    document.title = name === 'home' ? 'Joe Mach' : 'Joe Mach: ' + name;
     scrollTo(0, 0);
   };
   addEventListener('hashchange', route);
