@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#e3dac9">
 <meta name="description" content="Joe Mach">
 <title>Joe Mach</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   @font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   html, body { margin: 0; background: #e3dac9; }
@@ -19,16 +22,20 @@
   .nav a[aria-current] { color: #000; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .page { min-height: 100vh; min-height: 100svh; }
 
-  /* Ho Chi Minh City behind the home section: gray, faint, fading out towards the top, over a page color that lightens towards the bottom */
+  /* A city behind each section (Ho Chi Minh City on home, Hong Kong on sites): gray, faint, fading out towards the top, over a page color that lightens towards the bottom */
   .skyline {
-    position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, #f7f6e9 25%, #e3dac9 90%);
+    position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, var(--low, #f7f6e9) 25%, #e3dac9 90%);
   }
   .skyline::before {
     content: ""; position: absolute; inset: 0; opacity: 0.08;
-    background: url(skyline.jpg) 60% 100% / cover no-repeat;
+    background: var(--photo, url(skyline.jpg)) 60% 100% / cover no-repeat;
     -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 90%);
     mask-image: linear-gradient(to top, #000 25%, transparent 90%);
   }
+
+  .page { isolation: isolate; }
+  .page .skyline { z-index: -1; }
+  .hongkong { --photo: url(hongkong.jpg); --low: #fbfaed; }
 
   /* The animated name: fixed on the left, or above the text on narrow screens */
   .stage { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
@@ -69,15 +76,17 @@
 </div>
 <main class="about">
   <h1>joe mach</h1>
-  <p>hey there, i’m joe, and i enjoy <a href="https://english.vov.vn/en/society/vietnamese-chinese-students-honoured-at-olympia-intl-debate-speech-championship-post1344680.vov">debate</a>, <a href="https://www.facebook.com/share/p/1XF8TUQgoZ/">teaching</a>, and innovation.</p>
-  <p>i’m a student at <a href="https://www.ssis.edu.vn/">saigon south international school</a>.</p>
+  <p>hey there, i’m joe, and i love <a href="https://english.vov.vn/en/society/vietnamese-chinese-students-honoured-at-olympia-intl-debate-speech-championship-post1344680.vov" target="_blank" rel="noopener">debate</a>, <a href="https://www.facebook.com/share/p/1XF8TUQgoZ/" target="_blank" rel="noopener">teaching</a>, and innovation.</p>
+  <p>i’m a student at <a href="https://www.ssis.edu.vn/" target="_blank" rel="noopener">saigon south international school</a>.</p>
   <p>outside of school, i’m building <a href="#sites">sites</a> to make learning accessible for all.</p>
-  <p>say hello at joehmmach [at] gmail [dot] com, or find me on <a href="https://www.linkedin.com/in/joe-mach-485171398/">linkedin</a> and <a href="https://www.instagram.com/joemachh/">instagram</a>.</p>
+  <p>say hello at joehmmach [at] gmail [dot] com, or find me on <a href="https://www.linkedin.com/in/joe-mach-485171398/" target="_blank" rel="noopener">linkedin</a> and <a href="https://www.instagram.com/joemachh/" target="_blank" rel="noopener">instagram</a>.</p>
 </main>
 </div>
-<main class="page" id="view-sites" aria-label="Sites" hidden></main>
+<main class="page" id="view-sites" aria-label="Sites" hidden>
+  <div class="skyline hongkong" aria-hidden="true"></div>
+</main>
 <main class="page" id="view-photos" aria-label="Photos" hidden></main>
-<footer>made in vietnam, 2026<span id="credit"> · skyline: <a href="https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_(night).jpg">jim chen</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">cc by-sa 2.0</a>, edited</span></footer>
+<footer>made in vietnam, 2026<span id="credit"> · skyline: <a href="https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_(night).jpg" target="_blank" rel="noopener">jim chen</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">cc by-sa 2.0</a>, edited</span></footer>
 <script type="text/plain" id="face">
                                                                                                                         
                                                                                                                         
